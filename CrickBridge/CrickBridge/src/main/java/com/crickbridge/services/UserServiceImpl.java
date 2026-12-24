@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import com.crickbridge.dtos.requestdtos.ChangePasswordDto;
 import com.crickbridge.dtos.requestdtos.LoginRequestDto;
 import com.crickbridge.dtos.requestdtos.SignUpRequestDto;
+import com.crickbridge.dtos.requestdtos.UpdateUserDto;
 import com.crickbridge.dtos.responsedtos.UserResponseDto;
 import com.crickbridge.entities.Role;
 import com.crickbridge.entities.Status;
@@ -97,6 +98,42 @@ public class UserServiceImpl implements UserService {
 		                           .toList();
 		
 		return users;
+	}
+	
+	@Override
+	public UserResponseDto updateUser(Long id, UpdateUserDto dto) {
+		User user = userRepo.findById(id).orElseThrow(()-> new ResourceNotFoundException("No user with give id"));
+		
+		if(dto.getEmail() != null && userRepo.existsByEmailAndIdNot(dto.getEmail(),id)) {
+			throw new DuplicateResourceException("Email already registered ");
+		}
+		if(dto.getPhone()!= null && userRepo.existsByPhoneAndIdNot(dto.getPhone(),id)) {
+			throw new DuplicateResourceException("phone number already registered ");
+		}
+		
+		model.map(dto, user);
+		
+		return model.map(userRepo.save(user),UserResponseDto.class);
+	}
+
+	@Override
+	public UserResponseDto updateStatus(Long id, Status status) {
+		User user = userRepo.findById(id).orElseThrow(()-> new ResourceNotFoundException("No user with give id"));
+		
+		user.setStatus(status);
+		userRepo.save(user);
+		
+		
+		return model.map(user, UserResponseDto.class);
+	}
+
+	@Override
+	public UserResponseDto deleteUser(Long id) {
+	    User user = userRepo.findById(id).orElseThrow(()->new ResourceNotFoundException("Cannot find user with given Id"));
+	    
+	    UserResponseDto dto = model.map(user,UserResponseDto.class);
+	    userRepo.delete(user);
+		return dto;
 	}
 
 }

@@ -36,7 +36,7 @@ public class Player extends BaseAuditEntity {
 	@Nonnull
 	@Enumerated(EnumType.STRING)
 	@Column(name="bowling_style")
-	private BowlingStyle bawlingStyle;
+	private BowlingStyle bowlingStyle;
 	@Nonnull
 	@Enumerated(EnumType.STRING)
 	@Column(name="player_role")
