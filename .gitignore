@@ -1,0 +1,16 @@
+*.jar
+*.class
+*.war
+
+target/
+
+.classpath
+.project
+.settings/
+.idea/
+*.iml
+
+.env
+.env.*
+
+*.log
