@@ -6,6 +6,7 @@ import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 
 import com.crickbridge.dtos.requestdtos.PlayerRequestDto;
+import com.crickbridge.dtos.requestdtos.UpdatePlayer;
 import com.crickbridge.dtos.responsedtos.PlayerResponseDto;
 import com.crickbridge.entities.Player;
 import com.crickbridge.entities.User;
@@ -66,6 +67,14 @@ public class PlayerServiceImpl implements PlayerService {
 		PlayerResponseDto dto = model.map(player, PlayerResponseDto.class);
 		playerRepo.deleteById(id);
 		return dto;
+	}
+
+	@Override
+	public PlayerResponseDto updatePlayer(Long id, UpdatePlayer dto) {
+		Player player = playerRepo.findById(id).orElseThrow(()->new ResourceNotFoundException("NO user found to update")); 
+		model.map(dto, player);
+		playerRepo.save(player);
+		return model.map(player,PlayerResponseDto.class);
 	}
 
 }
