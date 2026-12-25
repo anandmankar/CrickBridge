@@ -1,11 +1,16 @@
 package com.crickbridge.exceptions.globalexception;
 
+import java.lang.reflect.Method;
 import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import com.crickbridge.exceptions.customexception.AuthenticationException;
 import com.crickbridge.exceptions.customexception.DuplicateResourceException;
@@ -13,6 +18,7 @@ import com.crickbridge.exceptions.customexception.ResourceNotFoundException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+	
 	@ExceptionHandler(DuplicateResourceException.class)
     public ResponseEntity<ApiErrorResponse> handleDuplicateResource(
             DuplicateResourceException ex) {
@@ -44,5 +50,29 @@ public class GlobalExceptionHandler {
                 "UnAuthorized ",
                 ex.getMessage());
 		return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(res);
+	}
+	
+	@ExceptionHandler(MethodArgumentNotValidException.class)
+	public ResponseEntity<Map<String, String>> handleValidation(
+			MethodArgumentNotValidException ex) {
+		Map<String, String> errors = new HashMap<>();
+		
+		ex.getBindingResult().getFieldErrors().forEach(error ->
+		errors.put(error.getField(), error.getDefaultMessage()));
+		
+		return ResponseEntity.badRequest().body(errors);
+	}
+	
+	@ExceptionHandler(MethodArgumentTypeMismatchException.class)
+	public ResponseEntity<ApiErrorResponse> handleTypeMismatch(
+			MethodArgumentTypeMismatchException ex) {
+		
+		ApiErrorResponse response = new ApiErrorResponse(
+				LocalDateTime.now(),
+				HttpStatus.BAD_REQUEST.value(),
+				"Bad Request",
+				"Invalid value for the parameter: " + ex.getName());
+		
+		return ResponseEntity.badRequest().body(response);
 	}
 }
