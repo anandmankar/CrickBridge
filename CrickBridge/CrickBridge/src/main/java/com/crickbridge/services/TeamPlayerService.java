@@ -1,5 +1,8 @@
 package com.crickbridge.services;
 
-public interface TeamPlayerService {
+import com.crickbridge.dtos.requestdtos.TeamPlayerRequestDto;
+import com.crickbridge.dtos.responsedtos.TeamPlayerResponseDto;
 
+public interface TeamPlayerService {
+	TeamPlayerResponseDto addNewPlayerToTeam(TeamPlayerRequestDto dto);
 }

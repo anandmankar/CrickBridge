@@ -11,8 +11,10 @@ public interface UserRepo extends JpaRepository<User, Long> {
 	boolean existsByEmail(String email);
 	
 	boolean existsByPhone(String phone);
-	
-	boolean existsByPassword(String password);
 
 	Optional<User> findByEmail(String email);
+	
+	boolean existsByEmailAndIdNot(String email, Long id);
+
+	boolean existsByPhoneAndIdNot(String phone, Long id);
 }

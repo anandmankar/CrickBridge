@@ -5,7 +5,9 @@ import java.util.List;
 import com.crickbridge.dtos.requestdtos.ChangePasswordDto;
 import com.crickbridge.dtos.requestdtos.LoginRequestDto;
 import com.crickbridge.dtos.requestdtos.SignUpRequestDto;
+import com.crickbridge.dtos.requestdtos.UpdateUserDto;
 import com.crickbridge.dtos.responsedtos.UserResponseDto;
+import com.crickbridge.entities.Status;
 
 public interface UserService {
 	UserResponseDto signUp(SignUpRequestDto dto);
@@ -17,4 +19,10 @@ public interface UserService {
     String changePassword(Long id,ChangePasswordDto dto);
     
     List<UserResponseDto> getAllUsers();
+    
+    UserResponseDto updateUser(Long id,UpdateUserDto dto);
+    
+    UserResponseDto updateStatus(Long id,Status status);
+    
+    UserResponseDto deleteUser(Long id);
 }
