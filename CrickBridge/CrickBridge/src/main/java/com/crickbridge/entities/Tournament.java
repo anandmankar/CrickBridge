@@ -47,7 +47,7 @@ public class Tournament extends BaseAuditEntity{
 	private LocalDate startDate;
 	@Column(name="end_date")
 	private LocalDate endDate;
-	@Column(name="registration_deadline")
+	@Column(name="registration_deadline" , nullable = false)
 	private LocalDate registrationDeadline;
 //	@Column(name = "entry_fee", precision = 10, scale = 2)
 //	private BigDecimal entryFee = BigDecimal.ZERO;

@@ -1,6 +1,5 @@
 package com.crickbridge.exceptions.globalexception;
 
-import java.lang.reflect.Method;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
@@ -15,6 +14,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import com.crickbridge.exceptions.customexception.AuthenticationException;
 import com.crickbridge.exceptions.customexception.DuplicateResourceException;
 import com.crickbridge.exceptions.customexception.ResourceNotFoundException;
+import com.crickbridge.exceptions.customexception.IllegalArgumentException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -72,6 +72,17 @@ public class GlobalExceptionHandler {
 				HttpStatus.BAD_REQUEST.value(),
 				"Bad Request",
 				"Invalid value for the parameter: " + ex.getName());
+		
+		return ResponseEntity.badRequest().body(response);
+	}
+	
+	@ExceptionHandler(IllegalArgumentException.class)
+	public ResponseEntity<ApiErrorResponse> handleIllegalArguments(IllegalArgumentException ex){
+		ApiErrorResponse response = new ApiErrorResponse(
+				LocalDateTime.now(),
+				HttpStatus.BAD_REQUEST.value(),
+				"Bad Request",
+				ex.getMessage());
 		
 		return ResponseEntity.badRequest().body(response);
 	}
