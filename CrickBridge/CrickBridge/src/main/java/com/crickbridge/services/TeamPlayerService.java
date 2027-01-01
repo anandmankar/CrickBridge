@@ -5,6 +5,7 @@ import java.util.List;
 import com.crickbridge.dtos.requestdtos.TeamPlayerPatchDto;
 import com.crickbridge.dtos.requestdtos.TeamPlayerRequestDto;
 import com.crickbridge.dtos.responsedtos.TeamPlayerResponseDto;
+import com.crickbridge.entities.Status;
 
 public interface TeamPlayerService {
 	TeamPlayerResponseDto addNewPlayerToTeam(TeamPlayerRequestDto dto);
@@ -20,4 +21,8 @@ public interface TeamPlayerService {
 	List<TeamPlayerResponseDto> getPlayersByTeam(Long teamId);
 
 	List<TeamPlayerResponseDto> getTeamsByPlayer(Long playerId);
+	
+	List<TeamPlayerResponseDto> getActivePlayersByTeam(Long teamId);
+
+	TeamPlayerResponseDto updatePlayerStatus(Long teamId, Long playerId, Status status);
 }

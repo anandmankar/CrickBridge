@@ -4,7 +4,6 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -20,6 +19,7 @@ import com.crickbridge.dtos.requestdtos.ChangePasswordDto;
 import com.crickbridge.dtos.requestdtos.LoginRequestDto;
 import com.crickbridge.dtos.requestdtos.SignUpRequestDto;
 import com.crickbridge.dtos.requestdtos.UpdateUserDto;
+import com.crickbridge.dtos.requestdtos.UpdateUserRoleDto;
 import com.crickbridge.dtos.responsedtos.UserResponseDto;
 import com.crickbridge.entities.Status;
 import com.crickbridge.services.UserService;
@@ -36,7 +36,7 @@ public class UserController {
 	private final UserService userService;
 	
 	@PostMapping("/signUp")
-	public ResponseEntity<UserResponseDto> signUp(@RequestBody @Validated SignUpRequestDto dto) {
+	public ResponseEntity<UserResponseDto> signUp(@RequestBody @Valid SignUpRequestDto dto) {
 		
 		
 		return ResponseEntity.status(HttpStatus.CREATED).body(userService.signUp(dto));
@@ -69,7 +69,7 @@ public class UserController {
 		return ResponseEntity.ok(userService.updateUser(id, dto));
 	}
 	
-	@PatchMapping("/{id}")
+	@PatchMapping("/{id}/status")
 	public ResponseEntity<UserResponseDto> changeStatus(@PathVariable Long id,@RequestParam Status status){
 		return ResponseEntity.ok(userService.updateStatus(id, status));
 	}
@@ -77,5 +77,10 @@ public class UserController {
 	@DeleteMapping("/{id}")
 	public ResponseEntity<UserResponseDto> deleteUser(@PathVariable Long id){
 		return ResponseEntity.ok(userService.deleteUser(id));
+	}
+	
+	@PatchMapping("/{id}/role")
+	public ResponseEntity<UserResponseDto> updateUserRole(@PathVariable Long id, @Valid @RequestBody UpdateUserRoleDto dto) {
+	    return ResponseEntity.ok(userService.updateUserRole(id, dto));
 	}
 }

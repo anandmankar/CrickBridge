@@ -151,5 +151,45 @@ public class TeamPlayerServiceImpl implements TeamPlayerService {
 	            .toList();
 	}
 	
+	@Override
+	public List<TeamPlayerResponseDto> getActivePlayersByTeam(Long teamId) {
+
+	    if (!teamRepo.existsById(teamId)) {
+	        throw new ResourceNotFoundException("Team not found");
+	    }
+
+	    return tpRepo.findByTeam_IdAndStatus(teamId, Status.ACTIVE)
+	            .stream()
+	            .map(tp -> {
+	                TeamPlayerResponseDto response = model.map(tp, TeamPlayerResponseDto.class);
+	                response.setPlayerName(tp.getPlayer().getUser().getUserFirstName() + " " +
+	                        tp.getPlayer().getUser().getUserLastName());
+	                return response;
+	            })
+	            .toList();
+	}
+	
+	@Override
+	public TeamPlayerResponseDto updatePlayerStatus(Long teamId, Long playerId, Status status) {
+
+	    TeamPlayer player = tpRepo.findById(new CompositeTeamPlayer(teamId, playerId))
+	            .orElseThrow(() -> new ResourceNotFoundException("Player not found in this team"));
+
+	    if (status == null) {
+	        throw new IllegalArgumentException("Status cannot be null");
+	    }
+
+	    player.setStatus(status);
+
+	    TeamPlayer saved = tpRepo.save(player);
+
+	    TeamPlayerResponseDto response = model.map(saved, TeamPlayerResponseDto.class);
+	    response.setPlayerName(saved.getPlayer().getUser().getUserFirstName() + " " +
+	            saved.getPlayer().getUser().getUserLastName());
+
+	    return response;
+	}
+	
+	
 	
 }

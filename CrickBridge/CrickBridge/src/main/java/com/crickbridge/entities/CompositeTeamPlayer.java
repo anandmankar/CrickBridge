@@ -11,7 +11,6 @@ import lombok.Setter;
 @Getter
 @Setter
 @EqualsAndHashCode
-@NoArgsConstructor
 @AllArgsConstructor
 //for getting the composite primary key , we need an extra class for the key; 
 //which implements the Serializable interface and must overrides the .equals() and .hashCode()

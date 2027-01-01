@@ -8,7 +8,10 @@ import org.springframework.stereotype.Service;
 import com.crickbridge.dtos.requestdtos.PlayerRequestDto;
 import com.crickbridge.dtos.requestdtos.UpdatePlayer;
 import com.crickbridge.dtos.responsedtos.PlayerResponseDto;
+import com.crickbridge.entities.BattingStyle;
+import com.crickbridge.entities.BowlingStyle;
 import com.crickbridge.entities.Player;
+import com.crickbridge.entities.PlayerRole;
 import com.crickbridge.entities.User;
 import com.crickbridge.exceptions.customexception.DuplicateResourceException;
 import com.crickbridge.exceptions.customexception.ResourceNotFoundException;
@@ -71,10 +74,67 @@ public class PlayerServiceImpl implements PlayerService {
 
 	@Override
 	public PlayerResponseDto updatePlayer(Long id, UpdatePlayer dto) {
-		Player player = playerRepo.findById(id).orElseThrow(()->new ResourceNotFoundException("NO user found to update")); 
+		Player player = playerRepo.findById(id).orElseThrow(()->new ResourceNotFoundException("NO user found to update"));
+		if (dto == null) {
+		    throw new IllegalArgumentException("Player update details cannot be null");
+		}
 		model.map(dto, player);
 		playerRepo.save(player);
 		return model.map(player,PlayerResponseDto.class);
 	}
+	
 
+	@Override
+	public List<PlayerResponseDto> getPlayersByRole(PlayerRole role) {
+        
+	    if (role == null) {
+	        throw new IllegalArgumentException("Player role cannot be null");
+	    }
+
+	    return playerRepo.findByPlayerRole(role)
+	            .stream()
+	            .map(player -> model.map(player, PlayerResponseDto.class))
+	            .toList();
+	}
+
+	@Override
+	public List<PlayerResponseDto> getPlayersByBattingStyle(BattingStyle battingStyle) {
+
+	    if (battingStyle == null) {
+	        throw new IllegalArgumentException("Batting style cannot be null");
+	    }
+
+	    return playerRepo.findByBattingStyle(battingStyle)
+	            .stream()
+	            .map(player -> model.map(player, PlayerResponseDto.class))
+	            .toList();
+	}
+
+	@Override
+	public List<PlayerResponseDto> getPlayersByBowlingStyle(BowlingStyle bowlingStyle) {
+
+	    if (bowlingStyle == null) {
+	        throw new IllegalArgumentException("Bowling style cannot be null");
+	    }
+
+	    return playerRepo.findByBowlingStyle(bowlingStyle)
+	            .stream()
+	            .map(player -> model.map(player, PlayerResponseDto.class))
+	            .toList();
+	}
+
+	@Override
+	public List<PlayerResponseDto> searchPlayersByName(String name) {
+
+	    if (name == null || name.isBlank()) {
+	        throw new IllegalArgumentException("Search name cannot be empty");
+	    }
+
+	    return playerRepo.findByUser_UserFirstNameContainingIgnoreCase(name.trim())
+	            .stream()
+	            .map(player -> model.map(player, PlayerResponseDto.class))
+	            .toList();
+	}
+
+	
 }

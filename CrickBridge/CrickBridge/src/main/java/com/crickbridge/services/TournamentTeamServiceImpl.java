@@ -141,5 +141,45 @@ public class TournamentTeamServiceImpl implements TournamentTeamService {
 			return response;		
 	}
 	
+	@Override
+	public TournamentTeamResponseDto updateRegistrationStatus(Long tournamentId, Long teamId, RegistrationStatus status) {
+	    if (status == null) {
+	        throw new IllegalArgumentException("Registration status cannot be null");
+	    }
+
+	    TournamentTeam tournamentTeam = ttRepo.findById(new CompositeTournamentTeam(tournamentId, teamId))
+	            .orElseThrow(() -> new ResourceNotFoundException("Registration not found"));
+
+	    tournamentTeam.setStatus(status);
+	    TournamentTeam saved = ttRepo.save(tournamentTeam);
+
+	    TournamentTeamResponseDto response = model.map(saved, TournamentTeamResponseDto.class);
+	    response.setTeamId(saved.getTeam().getId());
+	    response.setTournamentId(saved.getTournament().getTournamentId());
+	    response.setTeamName(saved.getTeam().getTeamName());
+	    response.setTournamentName(saved.getTournament().getTournamentName());
+	    response.setCaptainId(saved.getTeam().getCaptain().getId());
+	    response.setCaptainName(saved.getTeam().getCaptain().getUser().getUserFirstName() + " " + saved.getTeam().getCaptain().getUser().getUserLastName());
+
+	    return response;
+	}
+	
+	@Override
+	public TournamentTeamResponseDto withdrawRegistration(Long tournamentId, Long teamId) {
+	    TournamentTeam tournamentTeam = ttRepo.findById(new CompositeTournamentTeam(tournamentId, teamId))
+	            .orElseThrow(() -> new ResourceNotFoundException("Registration not found"));
+
+	    TournamentTeamResponseDto response = model.map(tournamentTeam, TournamentTeamResponseDto.class);
+	    response.setTeamId(tournamentTeam.getTeam().getId());
+	    response.setTournamentId(tournamentTeam.getTournament().getTournamentId());
+	    response.setTeamName(tournamentTeam.getTeam().getTeamName());
+	    response.setTournamentName(tournamentTeam.getTournament().getTournamentName());
+	    response.setCaptainId(tournamentTeam.getTeam().getCaptain().getId());
+	    response.setCaptainName(tournamentTeam.getTeam().getCaptain().getUser().getUserFirstName() + " " + tournamentTeam.getTeam().getCaptain().getUser().getUserLastName());
+
+	    ttRepo.delete(tournamentTeam);
+
+	    return response;
+	}
 	
 }

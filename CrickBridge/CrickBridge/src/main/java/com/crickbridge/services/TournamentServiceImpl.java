@@ -10,6 +10,7 @@ import com.crickbridge.dtos.requestdtos.TournamentPatchDto;
 import com.crickbridge.dtos.requestdtos.TournamentRequestDto;
 import com.crickbridge.dtos.responsedtos.TournamentResponseDto;
 import com.crickbridge.entities.Tournament;
+import com.crickbridge.entities.TournamentFormat;
 import com.crickbridge.entities.TournamentStatus;
 import com.crickbridge.exceptions.customexception.ResourceNotFoundException;
 import com.crickbridge.repository.TournamentRepo;
@@ -73,7 +74,7 @@ public class TournamentServiceImpl implements TournamentService {
 	}
 
 	@Override
-	public TournamentResponseDto updateDto(Long id, TournamentPatchDto dto) {			
+	public TournamentResponseDto updateTournament(Long id, TournamentPatchDto dto) {			
 		Tournament tournament = tournamentRepo.findById(id).orElseThrow(()-> new ResourceNotFoundException("No tournament found with given Id"));	
 		
 		LocalDate finalRegistrationDeadline = tournament.getRegistrationDeadline();
@@ -108,6 +109,62 @@ public class TournamentServiceImpl implements TournamentService {
 		return null;
 	}
 
-	
+	@Override
+	public List<TournamentResponseDto> getTournamentsByOrganizer(Long userId) {
+	    return tournamentRepo.findByOrganizer_Id(userId).stream()
+	            .map(tournament -> {
+	                TournamentResponseDto dto = model.map(tournament, TournamentResponseDto.class);
+	                dto.setOrganizerId(tournament.getOrganizer().getId());
+	                dto.setOrganizerName(tournament.getOrganizer().getUserFirstName() + " " + tournament.getOrganizer().getUserLastName());
+	                return dto;
+	            }).toList();
+	}
+
+	@Override
+	public List<TournamentResponseDto> getTournamentsByStatus(TournamentStatus status) {
+	    return tournamentRepo.findByStatus(status).stream()
+	            .map(tournament -> {
+	                TournamentResponseDto dto = model.map(tournament, TournamentResponseDto.class);
+	                dto.setOrganizerId(tournament.getOrganizer().getId());
+	                dto.setOrganizerName(tournament.getOrganizer().getUserFirstName() + " " + tournament.getOrganizer().getUserLastName());
+	                return dto;
+	            }).toList();
+	}
+
+	@Override
+	public List<TournamentResponseDto> getTournamentsByFormat(TournamentFormat format) {
+	    return tournamentRepo.findByFormat(format).stream()
+	            .map(tournament -> {
+	                TournamentResponseDto dto = model.map(tournament, TournamentResponseDto.class);
+	                dto.setOrganizerId(tournament.getOrganizer().getId());
+	                dto.setOrganizerName(tournament.getOrganizer().getUserFirstName() + " " + tournament.getOrganizer().getUserLastName());
+	                return dto;
+	            }).toList();
+	}
+
+	@Override
+	public List<TournamentResponseDto> getUpcomingTournaments() {
+	    return tournamentRepo.findByStatusAndStartDateAfter(TournamentStatus.UPCOMING, LocalDate.now()).stream()
+	            .map(tournament -> {
+	                TournamentResponseDto dto = model.map(tournament, TournamentResponseDto.class);
+	                dto.setOrganizerId(tournament.getOrganizer().getId());
+	                dto.setOrganizerName(tournament.getOrganizer().getUserFirstName() + " " + tournament.getOrganizer().getUserLastName());
+	                return dto;
+	            }).toList();
+	}
+
+	@Override
+	public TournamentResponseDto updateTournamentStatus(Long id, TournamentStatus status) {
+	    Tournament tournament = tournamentRepo.findById(id).orElseThrow(() -> new ResourceNotFoundException("No tournament found with given Id"));
+	    if (status == null) {
+	        throw new IllegalArgumentException("Tournament status cannot be null");
+	    }
+	    tournament.setStatus(status);
+	    Tournament saved = tournamentRepo.save(tournament);
+	    TournamentResponseDto response = model.map(saved, TournamentResponseDto.class);
+	    response.setOrganizerId(saved.getOrganizer().getId());
+	    response.setOrganizerName(saved.getOrganizer().getUserFirstName() + " " + saved.getOrganizer().getUserLastName());
+	    return response;
+	}
 
 }

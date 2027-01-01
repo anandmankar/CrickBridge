@@ -14,4 +14,6 @@ public interface TeamPlayerRepo extends JpaRepository<TeamPlayer, CompositeTeamP
 	List<TeamPlayer> findByTeam_Id(Long teamId);
 
 	List<TeamPlayer> findByPlayer_Id(Long playerId);
+	
+	List<TeamPlayer> findByTeam_IdAndStatus(Long teamId, Status status);
 }

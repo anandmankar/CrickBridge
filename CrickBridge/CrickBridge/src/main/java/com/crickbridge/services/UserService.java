@@ -6,6 +6,7 @@ import com.crickbridge.dtos.requestdtos.ChangePasswordDto;
 import com.crickbridge.dtos.requestdtos.LoginRequestDto;
 import com.crickbridge.dtos.requestdtos.SignUpRequestDto;
 import com.crickbridge.dtos.requestdtos.UpdateUserDto;
+import com.crickbridge.dtos.requestdtos.UpdateUserRoleDto;
 import com.crickbridge.dtos.responsedtos.UserResponseDto;
 import com.crickbridge.entities.Status;
 
@@ -25,4 +26,6 @@ public interface UserService {
     UserResponseDto updateStatus(Long id,Status status);
     
     UserResponseDto deleteUser(Long id);
+    
+    UserResponseDto updateUserRole(Long id, UpdateUserRoleDto dto);
 }

@@ -10,6 +10,7 @@ import com.crickbridge.dtos.requestdtos.ChangePasswordDto;
 import com.crickbridge.dtos.requestdtos.LoginRequestDto;
 import com.crickbridge.dtos.requestdtos.SignUpRequestDto;
 import com.crickbridge.dtos.requestdtos.UpdateUserDto;
+import com.crickbridge.dtos.requestdtos.UpdateUserRoleDto;
 import com.crickbridge.dtos.responsedtos.UserResponseDto;
 import com.crickbridge.entities.Role;
 import com.crickbridge.entities.Status;
@@ -134,6 +135,23 @@ public class UserServiceImpl implements UserService {
 	    UserResponseDto dto = model.map(user,UserResponseDto.class);
 	    userRepo.delete(user);
 		return dto;
+	}
+
+	@Override
+	public UserResponseDto updateUserRole(Long id, UpdateUserRoleDto dto) {
+		User user = userRepo.findById(id).orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+		    if (dto.getRole() == null) {
+		        throw new IllegalArgumentException("Role cannot be null");
+		    }
+
+		    if (user.getRole() == dto.getRole()) {
+		        throw new DuplicateResourceException("User already has this role");
+		    }
+
+		    user.setRole(dto.getRole());
+
+		    return model.map(userRepo.save(user), UserResponseDto.class);
 	}
 
 }

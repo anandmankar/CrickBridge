@@ -23,6 +23,7 @@ public class AppConfig {
 		//configure mapper - to transfer the matching props (name + data type)
 		mapper.getConfiguration()
 		.setMatchingStrategy(MatchingStrategies.STRICT)
+		.setSkipNullEnabled(true)
 		//configure mapper - not to transfer nulls from src -> dest
 		.setPropertyCondition(Conditions.isNotNull());
 		return mapper;//Method rets configured ModelMapper bean to SC
